@@ -1,0 +1,42 @@
+{
+ "format": "lumenaureum-catalog-source/1",
+ "about": "The source of Lumen Aureum's plugin list. publish/sign_catalog.py adds the serial, the dates, each package's sha256 and the signature. link_bases: where each plugin's link manifest (<name>-<version>.json) and package (<name>-<version>.zip) are published, in the order a studio tries them; {tag} is this release's tag.",
+ "link_bases": [
+  "https://github.com/lumenaureum/plugins/releases/download/{tag}/",
+  "https://lumenaureum.org/plugins/"
+ ],
+ "plugins": [
+  {
+   "name": "prints",
+   "title": "Print orders",
+   "about": "Clients order prints from their download galleries; you review, invoice, and order them at any lab you like.",
+   "version": "1.0.0",
+   "min_app": "1.8.3",
+   "price": "free"
+  },
+  {
+   "name": "equipment",
+   "title": "Equipment and packing lists",
+   "about": "A list of your equipment (serial numbers, prices, receipts) for a loss claim, and a packing list on each session type, ticked off on the shoot day.",
+   "version": "1.0.0",
+   "min_app": "1.8.3",
+   "price": "free"
+  },
+  {
+   "name": "crew",
+   "title": "Crew and call sheets",
+   "about": "Second shooters and assistants on a session, with their call times, a call sheet to print or share as a PDF, and their pay as a session expense.",
+   "version": "1.0.0",
+   "min_app": "1.8.3",
+   "price": "free"
+  },
+  {
+   "name": "calendar_send",
+   "title": "Send sessions to your calendar",
+   "about": "Adds each session to your Google, Outlook, iCloud, or other calendar and keeps it up to date, as \"Session\" with its day, start time, and length.",
+   "version": "1.0.0",
+   "min_app": "1.8.3",
+   "price": "free"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+# Lumen Aureum plugins
+
+Free plugins for [Lumen Aureum](https://github.com/lumenaureum/lumenaureum), the self-hosted studio app for
+photographers. They are not part of Lumen Aureum itself: a studio adds the ones it wants in **Settings, Plugins**.
+
+| Plugin | What it does |
+|---|---|
+| Print orders (`prints`) | Clients order prints from their download gallery; you review, invoice, and prepare them for any lab. |
+| Equipment (`equipment`) | What your studio owns (serial numbers, prices, receipts), and a packing list per session type. |
+| Crew (`crew`) | The people you work with on a shoot, their pay as session expenses, and a call sheet to print. |
+| Send to your calendar (`calendar_send`) | Adds each session to your Google, Outlook, iCloud or CalDAV calendar, as "Session" with its day, start time, and length. |
+
+## Adding one to your studio
+In Lumen Aureum, open **Settings, Plugins**:
+- **Browse plugins** shows this list, signed by Lumen Aureum, with **Add** beside each plugin. The studio asks for the
+  list only when you press the button.
+- Without internet access: download the plugin's file (`<name>-<version>.zip`) from this repository's releases on a
+  computer that has it, then use **Add from a file**.
+
+Only plugins signed by Lumen Aureum are accepted. A plugin stays off until you turn it on. A studio that used one of
+these when it was built into Lumen Aureum keeps everything it recorded; adding the plugin again brings it all back.
+
+## What is here
+- `plugins/<name>.py`: each plugin, written against the plugin interface in Lumen Aureum's `plugins/README.md`.
+- `tests/`: their tests. They run on Lumen Aureum's own test harness: `LA_PUBLIC=/path/to/lumenaureum pytest tests`
+  (the harness loads these plugins through `CRM_PLUGIN_DIRS`, as a folder of your own would). The `test_core_*.py`
+  files run the core's own tests that also cover one of these plugins (marked `needs_plugin` there).
+- `catalog.json`: the source of the plugin list (titles, descriptions, versions, and where each plugin's files are
+  published). The published list adds a serial number, dates, each package's SHA-256, and Lumen Aureum's signature;
+  its format is in Lumen Aureum's `plugins/README.md`.
+
+## Contributing
+Issues and ideas are welcome. Code contributions are not accepted, and code posted in issues or discussions isn't used
+either.
+
+## License
+Copyright (C) 2026 Walk Up Web LLC.
+
+These plugins are free software: you can redistribute them and/or modify them under the terms of the GNU Affero
+General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See [LICENSE](LICENSE).
+
+"Lumen Aureum" and its logo are trademarks of Walk Up Web LLC. The AGPL license covers the code, not the name or logo.
