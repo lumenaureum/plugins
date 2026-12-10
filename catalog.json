@@ -30,7 +30,7 @@
     },
     {
      "what": "Nothing else",
-     "why": "It never contacts a lab, Walk Up Web, or anyone else. You place lab orders yourself."
+     "why": "It never contacts a lab, Lumen Aureum, or anyone else. You place lab orders yourself."
     }
    ],
    "whatsnew": "Print orders now comes from the plugin library instead of being built in. Your print prices and past orders are kept.",
@@ -126,7 +126,7 @@
     },
     {
      "what": "Nothing else",
-     "why": "It never contacts Walk Up Web or anyone else."
+     "why": "It never contacts Lumen Aureum or anyone else."
     }
    ],
    "whatsnew": "Send sessions to your calendar now comes from the plugin library instead of being built in. Your calendar sign-in and the sessions already sent are kept.",
