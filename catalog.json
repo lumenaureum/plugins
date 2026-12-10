@@ -1,6 +1,6 @@
 {
  "format": "lumenaureum-catalog-source/1",
- "about": "The source of Lumen Aureum's plugin list. publish/sign_catalog.py adds the serial, the dates, each package's sha256 and the signature. link_bases: where each plugin's link manifest (<name>-<version>.json) and package (<name>-<version>.zip) are published, in the order a studio tries them; {tag} is this release's tag.",
+ "about": "The source of Lumen Aureum's plugin list. publish/sign_catalog.py adds the serial, the dates, each package's sha256 and size, each picture's sha256, and the signature. link_bases: where each plugin's link manifest (<name>-<version>.json) and package (<name>-<version>.zip) are published, in the order a studio tries them; {tag} is this release's tag. Pictures (icon, screenshots) are files in assets/, published beside catalog.json on both hosts under the same file names.",
  "link_bases": [
   "https://github.com/lumenaureum/plugins/releases/download/{tag}/",
   "https://lumenaureum.org/plugins/"
@@ -9,33 +9,131 @@
   {
    "name": "prints",
    "title": "Print orders",
-   "about": "Clients order prints from their download galleries; you review, invoice, and order them at any lab you like.",
+   "about": "Clients order prints from their download gallery; you review, invoice, and order from any lab.",
    "version": "1.0.0",
-   "min_app": "1.8.3",
+   "min_app": "1.8.4",
+   "tagline": "Prints ordered from your download galleries, on your terms.",
+   "category": "Money",
+   "released": "2026-12-15",
+   "license": "AGPL-3.0",
+   "source": "https://github.com/lumenaureum/plugins/tree/main/plugins/prints.py",
+   "adds": [
+    "A print order button in each client's download gallery",
+    "Your print sizes and prices, kept in Settings",
+    "Each order on its own page: review it, invoice it, then order at the lab you choose",
+    "Print money in Finances, alongside the session"
+   ],
+   "reach": [
+    {
+     "what": "Your web host",
+     "why": "The same host your galleries already use, to collect orders clients send."
+    },
+    {
+     "what": "Nothing else",
+     "why": "It never contacts a lab, Walk Up Web, or anyone else. You place lab orders yourself."
+    }
+   ],
+   "whatsnew": "Print orders now comes from the plugin library instead of being built in. Your print prices and past orders are kept.",
+   "icon": "prints.png",
+   "screenshots": [
+    "prints-1.png",
+    "prints-2.png"
+   ],
    "price": "free"
   },
   {
    "name": "equipment",
    "title": "Equipment and packing lists",
-   "about": "A list of your equipment (serial numbers, prices, receipts) for a loss claim, and a packing list on each session type, ticked off on the shoot day.",
+   "about": "Your gear with serial numbers and receipts for a loss claim, and a packing list ticked off on the shoot day.",
    "version": "1.0.0",
-   "min_app": "1.8.3",
+   "min_app": "1.8.4",
+   "tagline": "Know what you own, and pack it every time.",
+   "category": "Shoot day",
+   "released": "2026-12-15",
+   "license": "AGPL-3.0",
+   "source": "https://github.com/lumenaureum/plugins/tree/main/plugins/equipment.py",
+   "adds": [
+    "A list of your equipment with serial numbers, prices, and receipts",
+    "Insurance renewal dates, with a line on Today when one is close",
+    "A packing list on each session type",
+    "The packing list in The shoot, ticked off on the shoot day"
+   ],
+   "reach": [
+    {
+     "what": "Nothing else",
+     "why": "It works only with what is in your studio. It contacts no one."
+    }
+   ],
+   "whatsnew": "Equipment and packing lists now comes from the plugin library instead of being built in. Your equipment list and packing lists are kept.",
+   "icon": "equipment.png",
+   "screenshots": [
+    "equipment-1.png",
+    "equipment-2.png"
+   ],
    "price": "free"
   },
   {
    "name": "crew",
    "title": "Crew and call sheets",
-   "about": "Second shooters and assistants on a session, with their call times, a call sheet to print or share as a PDF, and their pay as a session expense.",
+   "about": "Second shooters and assistants on a session, their call times, a call sheet to share, and their pay as an expense.",
    "version": "1.0.0",
-   "min_app": "1.8.3",
+   "min_app": "1.8.4",
+   "tagline": "Everyone on the shoot, where and when they need to be.",
+   "category": "Shoot day",
+   "released": "2026-12-15",
+   "license": "AGPL-3.0",
+   "source": "https://github.com/lumenaureum/plugins/tree/main/plugins/crew.py",
+   "adds": [
+    "Your crew list: second shooters and assistants, with their usual pay",
+    "Crew on each session, with call times",
+    "A call sheet to print or share as a PDF",
+    "Their pay as a session expense, in one step"
+   ],
+   "reach": [
+    {
+     "what": "Nothing else",
+     "why": "It contacts no one. You share the call sheet yourself."
+    }
+   ],
+   "whatsnew": "Crew and call sheets now comes from the plugin library instead of being built in. Your crew list and call sheets are kept.",
+   "icon": "crew.png",
+   "screenshots": [
+    "crew-1.png",
+    "crew-2.png"
+   ],
    "price": "free"
   },
   {
    "name": "calendar_send",
    "title": "Send sessions to your calendar",
-   "about": "Adds each session to your Google, Outlook, iCloud, or other calendar and keeps it up to date, as \"Session\" with its day, start time, and length.",
+   "about": "Each session appears in your Google, Outlook, iCloud, or other calendar, and stays up to date.",
    "version": "1.0.0",
-   "min_app": "1.8.3",
+   "min_app": "1.8.4",
+   "tagline": "Your sessions in the calendar you already use.",
+   "category": "Connections",
+   "released": "2026-12-15",
+   "license": "AGPL-3.0",
+   "source": "https://github.com/lumenaureum/plugins/tree/main/plugins/calendar_send.py",
+   "adds": [
+    "Each session in your Google, Outlook, iCloud, or other calendar",
+    "Changes and cancellations sent as they happen",
+    "Only \"Session\", its day, start time, and length: no client names"
+   ],
+   "reach": [
+    {
+     "what": "The calendar service you choose",
+     "why": "Google, Microsoft, or the CalDAV service you sign in to, and only to keep your sessions there."
+    },
+    {
+     "what": "Nothing else",
+     "why": "It never contacts Walk Up Web or anyone else."
+    }
+   ],
+   "whatsnew": "Send sessions to your calendar now comes from the plugin library instead of being built in. Your calendar sign-in and the sessions already sent are kept.",
+   "icon": "calendar_send.png",
+   "screenshots": [
+    "calendar_send-1.png"
+   ],
    "price": "free"
   }
  ]
