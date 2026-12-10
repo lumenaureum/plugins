@@ -32,6 +32,23 @@ from helpers import HttpsClient
 
 flask.Flask.test_client_class = HttpsClient
 
+import clockpin as _clockpin
+
+_core_namespaces = _clockpin._our_namespaces
+
+def _namespaces_with_this_repo():
+
+    out = _core_namespaces()
+    saved, _clockpin._REPO = _clockpin._REPO, str(HERE.parent)
+    try:
+        extra = _core_namespaces()
+    finally:
+        _clockpin._REPO = saved
+    seen = {id(d) for d in out}
+    return out + [d for d in extra if id(d) not in seen]
+
+_clockpin._our_namespaces = _namespaces_with_this_repo
+
 @pytest.fixture(autouse=True)
 def _plugins_from_this_repo(monkeypatch):
 
