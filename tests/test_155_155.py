@@ -58,7 +58,7 @@ def test_off_by_default_and_nothing_shows(env):
     assert "Packing list" not in text(c, "/settings/type/family")
     assert "Packing list" not in text(c, "/c/1?s=1")
     assert save_list(c, "Camera").status_code == 404
-    assert "Equipment and packing lists" in text(c, "/settings/plugins")
+    assert "Equipment and packing lists" in text(c, "/settings/plugins?tab=installed")
 
 def test_the_list_lives_on_the_type_and_shows_on_a_booked_session(env):
     A, c = env

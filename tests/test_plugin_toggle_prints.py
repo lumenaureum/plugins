@@ -160,11 +160,11 @@ def every_state(e):
 def test_print_orders_are_off_on_a_new_install(tmp_path, monkeypatch):
     e = PE.make(tmp_path, monkeypatch, plugin=False, saved=False, on=False)
     assert setting(e, "plugin_on_prints") is None
-    page = e.c.get("/settings/plugins", environ_base=E).data.decode()
+    page = e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
     assert "Print orders" in page and "Turn on" in page and "Always on" in page
     r = e.c.get("/settings/prints", environ_base=E)
     assert r.status_code == 302 and "/settings/plugins" in r.headers["Location"]
-    assert "Print prices" not in e.c.get("/settings/plugins", environ_base=E).data.decode().split("</nav>")[0]
+    assert "Print prices" not in e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode().split("</nav>")[0]
     assert "Charge tax on prints" not in e.c.get("/setup/tax", environ_base=E).data.decode()
     check(e)
     assert not PE.hosted(e.host / GID, "offer.bin", e.key).exists()
@@ -375,10 +375,10 @@ def test_crm_plugins_off_wins_over_the_switch_both_ways(tmp_path, monkeypatch):
     assert setting(e, "plugin_on_prints") == "1"
     assert "prints" not in e.A.app.view_functions.get("prints_settings", lambda: None).__module__ if \
         "prints_settings" in e.A.app.view_functions else True
-    page = e.c.get("/settings/plugins", environ_base=E).data.decode()
+    page = e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
     assert "Off for this install" in page and "turned this plugin off with CRM_PLUGINS_OFF" in page
     toggle(e, True)
-    assert "That plugin has no switch here." in e.c.get("/settings/plugins", environ_base=E).data.decode()
+    assert "That plugin has no switch here." in e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
 
     con = e.A.connect()
     con.execute("INSERT INTO print_galleries (session_id, gid, offer_sig, ever) VALUES (1, ?, 'x', 1)", (GID,))
@@ -395,7 +395,7 @@ def test_crm_plugins_off_wins_over_the_switch_both_ways(tmp_path, monkeypatch):
 def test_the_switch_off_with_the_override_lifted_stays_off(tmp_path, monkeypatch):
     e = PE.make(tmp_path, monkeypatch)
     toggle(e, False)
-    assert "Turn on" in e.c.get("/settings/plugins", environ_base=E).data.decode()
+    assert "Turn on" in e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
     check(e)
     assert not PE.hosted(e.host / GID, "offer.bin", e.key).exists()
 
@@ -411,7 +411,7 @@ def test_a_1_3_1_install_updated_has_print_orders_off_and_nothing_for_prints_on_
     U._place(tmp_path)
     A, c, _taken = U._open(tmp_path, monkeypatch)
     monkeypatch.setitem(A.app.config, "clock_ok", lambda: False)
-    page = c.get("/settings/plugins", environ_base=E).data.decode()
+    page = c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
     assert "Print orders" in page and "Turn on" in page
     assert c.get("/settings/prints", environ_base=E).status_code == 302
     assert "Print prices" not in page.split("</nav>")[0]

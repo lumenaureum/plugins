@@ -65,7 +65,7 @@ def test_off_by_default_and_nothing_shows(env):
     assert c.get("/crew", environ_base=E).status_code == 404
     assert c.get("/session/1/call-sheet", environ_base=E).status_code == 404
     assert add_new(c).status_code == 404
-    assert "Crew and call sheets" in text(c, "/settings/plugins")
+    assert "Crew and call sheets" in text(c, "/settings/plugins?tab=installed")
     assert not sql(A, "SELECT 1 FROM crew")
 
 def test_crew_fold_shows_from_booked_and_stays_out_of_the_way(env):
