@@ -359,10 +359,12 @@ def test_finances_keep_prints_apart_and_the_export_has_them(e):
     pay(e, oid, f"{total / 100:.2f}")
     page = e.c.get("/money", environ_base=E).data.decode()
     assert "Print orders" in page and "Profit on prints" in page
-    r = e.c.get(f"/money/accounts.zip?year={date.today().year}", environ_base=E, headers={"Sec-Fetch-Site": "same-origin"})
-    z = zipfile.ZipFile(io.BytesIO(r.data))
-    assert "prints.csv" in z.namelist() and "print-lab-costs.csv" in z.namelist()
-    assert f"{total / 100:.2f}" in z.read("prints.csv").decode("utf-8-sig")
+    from helpers import accounts_csvs
+    z = accounts_csvs(e.c, date.today().year)
+    assert "prints.csv" in z and "print-lab-costs.csv" in z
+    assert f"{total / 100:.2f}" in z["prints.csv"].decode("utf-8-sig")
+    last = z["summary.csv"].decode("utf-8-sig").strip().splitlines()[-1].split(",")
+    assert last[1] == f"{total / 100:.2f}"
 
 def test_a_session_holding_print_money_is_not_deleted(e):
     oid, total = invoiced(e)

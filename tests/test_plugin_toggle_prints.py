@@ -1,6 +1,4 @@
-import io
 import json
-import zipfile
 from datetime import date, datetime, timedelta
 
 import pytest
@@ -8,6 +6,7 @@ import pytest
 import fake_lab
 import prints_env as PE
 from clockpin import freeze_clock
+from helpers import accounts_csvs
 from prints_env import E, GID
 
 OIDS = [f"{i:x}" * 32 for i in range(1, 15)]
@@ -90,8 +89,7 @@ def money(e):
         fig = e.A.app.config["prints_year"](y)
     st = e.c.get(f"/client/1/statement?m={date.today().strftime('%Y-%m')}", environ_base=E).data.decode()
     st = st.split("<body", 1)[1].split("<script", 1)[0]
-    z = zipfile.ZipFile(io.BytesIO(e.c.get(f"/money/accounts.zip?year={y}", environ_base=E).data))
-    csvs = {n: z.read(n) for n in z.namelist()}
+    csvs = accounts_csvs(e.c, y)
     fin = e.c.get(f"/money?year={y}", environ_base=E).data.decode()
     return fig, st, csvs, fin
 
@@ -376,7 +374,7 @@ def test_crm_plugins_off_wins_over_the_switch_both_ways(tmp_path, monkeypatch):
     assert "prints" not in e.A.app.view_functions.get("prints_settings", lambda: None).__module__ if \
         "prints_settings" in e.A.app.view_functions else True
     page = e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
-    assert "Off for this install" in page and "turned this plugin off with CRM_PLUGINS_OFF" in page
+    assert "Off for this install" in page and "Whoever installed Lumen Aureum turned this plugin off with a setting" in page
     toggle(e, True)
     assert "That plugin has no switch here." in e.c.get("/settings/plugins?tab=installed", environ_base=E).data.decode()
 
@@ -390,7 +388,7 @@ def test_crm_plugins_off_wins_over_the_switch_both_ways(tmp_path, monkeypatch):
     assert not PE.hosted(e.host / GID, "offer.bin", e.key).exists()
 
     assert e.c.get(f"/money?year={date.today().year}", environ_base=E).status_code == 200
-    assert e.c.get(f"/money/accounts.zip?year={date.today().year}", environ_base=E).status_code == 200
+    assert "summary.csv" in accounts_csvs(e.c, date.today().year)
 
 def test_the_switch_off_with_the_override_lifted_stays_off(tmp_path, monkeypatch):
     e = PE.make(tmp_path, monkeypatch)
