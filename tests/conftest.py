@@ -54,3 +54,8 @@ def _plugins_from_this_repo(monkeypatch):
 
     monkeypatch.setenv("CRM_PLUGIN_DIRS", str(PLUGINS))
 
+    import plugin_guard
+    watch = plugin_guard.register
+    monkeypatch.setattr(plugin_guard, "register", lambda name, path, *a, **kw: None if Path(path).resolve().is_relative_to(
+        PLUGINS) else watch(name, path, *a, **kw))
+
