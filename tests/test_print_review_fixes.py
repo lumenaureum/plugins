@@ -122,9 +122,9 @@ def test_a_part_refund_after_day_30_does_not_void_the_invoice(e):
     pay(e, oid, total)
     sql(e, "UPDATE print_orders SET invoice_issued=?", ((date.today() - timedelta(days=40)).isoformat(),))
     pay(e, oid, 300, kind="refund")
-    assert orders(e)[0]["state"] == "invoiced"
+    assert orders(e)[0]["state"] == "paid"
     daily(e)
-    assert orders(e)[0]["state"] == "invoiced" and orders(e)[0]["invoice_number"]
+    assert orders(e)[0]["state"] == "paid" and orders(e)[0]["invoice_number"] and not orders(e)[0]["invoice_void"]
 
 def _shipped_long_ago(e, state):
     old = (datetime.now() - timedelta(days=46)).isoformat(timespec="seconds")

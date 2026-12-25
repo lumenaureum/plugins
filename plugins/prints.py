@@ -411,6 +411,18 @@ def register(ctx):
                (o["contact_id"],), one=True)
         return bool(r_ and r_["tax_exempt"])
 
+    def refund_credit(pays, total):
+
+        paid = credit = 0
+        for p_ in pays:
+            amt = p_["amount_cents"] or 0
+            if p_["kind"] == "refund":
+                credit += max(0, amt - max(0, paid + credit - total)) if amt > 0 else -min(credit, -amt)
+                paid -= amt
+            else:
+                paid += amt
+        return credit
+
     def figures(o, lines=None):
 
         lines = lines if lines is not None else lines_of(o["id"])
@@ -430,9 +442,14 @@ def register(ctx):
         pays = q("SELECT * FROM print_payments WHERE order_id=? AND voided IS NULL ORDER BY received, id", (o["id"],))
         paid = sum(p_["amount_cents"] if p_["kind"] == "payment" else -p_["amount_cents"] for p_ in pays)
         total = sub + (ship or 0) + tax
+        credit = refund_credit(pays, total)
+        fixed = {}
+        for p_ in pays:
+            fixed[p_["corrects"]] = fixed.get(p_["corrects"], 0) + p_["amount_cents"]
         return dict(sub=sub, ship=ship, ship_missing=ship is None, rate=rate, taxable=taxable, tax=tax, total=total,
-                    exempt=exempt, tax_name=ctx.tax_word_at(tax_address(o) or ""), paid=paid, balance=total - paid,
-                    pays=[dict(p_) for p_ in pays], dest=dest)
+                    exempt=exempt, tax_name=ctx.tax_word_at(tax_address(o) or ""), paid=paid, credit=credit,
+                    balance=total - paid - credit, dest=dest,
+                    pays=[dict(p_, net=p_["amount_cents"] + fixed.get(p_["id"], 0)) for p_ in pays])
 
     def rule_ship(o):
 
@@ -448,7 +465,12 @@ def register(ctx):
         if not o or not o["invoice_number"] or o["invoice_void"]:
             return False
         f_ = issued_figures(o)
-        return f_["paid"] > 0 and f_["paid"] >= f_["total"]
+        return f_["paid"] > 0 and f_["balance"] <= 0
+
+    def refunded(o):
+
+        f_ = issued_figures(o)
+        return f_["paid"] <= 0 and f_["credit"] > 0 and f_["balance"] <= 0
 
     def issued_figures(o):
 
@@ -456,7 +478,8 @@ def register(ctx):
         if o["invoice_data"]:
             try:
                 f_["total"] = json.loads(o["invoice_data"])["total"]
-                f_["balance"] = f_["total"] - f_["paid"]
+                f_["credit"] = refund_credit(f_["pays"], f_["total"])
+                f_["balance"] = f_["total"] - f_["paid"] - f_["credit"]
             except (ValueError, KeyError):
                 pass
         return f_
@@ -851,7 +874,7 @@ td.r,th.r{text-align:right}.mute{color:#6b6157}.tot td{font-weight:700;border-bo
             o = dict(r_)
             if paid_in_full(o["id"]):
                 continue
-            if figures(o)["paid"] > 0:
+            if figures(o)["paid"] > 0 or refunded(o):
                 continue
             void_invoice(o, "expired unpaid")
             move(order(o["id"]), "expired", f"not paid in {P.UNPAID_EXPIRE_DAYS} days", by="rule")
@@ -955,6 +978,9 @@ td.r,th.r{text-align:right}.mute{color:#6b6157}.tot td{font-weight:700;border-bo
                 out.append(dict(text=f"Print order from {nm}: paid, ready for the lab", link=link, who=who, verb="Open the print order", when=due_now))
             elif st == "prepared" and age("prepared_at", r_) >= 2:
                 out.append(dict(text=f"Print order from {nm}: files ready, order it at the lab", link=link, who=who, verb="Open the print order", when=due_now))
+            elif st == "invoiced" and refunded(r_):
+                out.append(dict(text=f"Print order from {nm}: refunded in full. Cancel it if nothing is printed", link=link, who=who,
+                                verb="Open the print order", when=due_now))
             elif st == "invoiced" and age("invoice_issued", r_) >= P.UNPAID_EXPIRE_DAYS and figures(r_)["paid"] > 0:
                 out.append(dict(text=f"Print order from {nm}: partially paid, the rest unpaid after {P.UNPAID_EXPIRE_DAYS} days",
                                 help="A partial payment keeps the invoice from expiring.",
@@ -1414,7 +1440,7 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
   <tr><td>Shipping charged{% if rule_words %} ({{ rule_words }}){% endif %}</td><td class="r">{% if f.ship is none %}<span style="color:var(--warn)">type the lab's shipping</span>{% else %}{{ dollars(f.ship) }}{% endif %}</td><td class="mute">{% if o.ship_lab_cents is not none %}the lab's shipping {{ dollars(o.ship_lab_cents) }}{% endif %}</td></tr>
   <tr><td>{{ f.tax_name }}{% if f.rate %} ({{ '%g' % f.rate }}%){% elif f.exempt %} (client tax exempt){% endif %}</td><td class="r">{{ dollars(f.tax) }}</td><td class="mute"></td></tr>
   <tr><td><b>Total</b></td><td class="r"><b>{{ dollars(f.total) }}</b></td>{% if profit is not none %}<td class="mute">profit {{ dollars(profit) }}</td>{% endif %}</tr>
-  <tr><td>Paid</td><td class="r">{{ dollars(f.paid) }}</td><td></td></tr><tr><td>Balance</td><td class="r">{{ dollars(f.balance) }}</td><td></td></tr></tbody></table>
+  <tr><td>Paid</td><td class="r">{{ dollars(f.paid) }}</td><td></td></tr>{% if f.credit %}<tr><td>Refunded, not owed</td><td class="r">{{ dollars(f.credit) }}</td><td></td></tr>{% endif %}<tr><td>Balance</td><td class="r">{{ dollars(f.balance) }}</td><td></td></tr></tbody></table>
   {% if editable %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='shipping') }}" class="row" style="gap:6px;flex-wrap:wrap;align-items:end">
     <span><label class="l" for="labship">The lab's shipping for this order</label><input id="labship" name="lab_ship" value="{{ cents(o.ship_lab_cents) }}" style="width:90px"></span>
     <span><label class="l" for="chship">Charge the client{{ help("Left blank, the shipping rule sets it.") }}</label><input id="chship" name="ship" value="{{ cents(o.ship_cents) }}" style="width:90px"></span>
@@ -1422,7 +1448,7 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
     {% if quote_lab %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='quote') }}" class="inline"><button class="quiet">Shipping from {{ quote_lab }}</button></form>{% endif %}{% endif %}
   {% for pmt in f.pays %}<div class="row" style="gap:8px;flex-wrap:wrap"><span class="grow">{{ nice(pmt.received) }}: {{ 'Refund' if pmt.kind == 'refund' else 'Payment' }} {{ dollars(pmt.amount_cents) }}{% if pmt.method %} ({{ pmt.method }}{% if pmt.ref %} {{ pmt.ref }}{% endif %}){% endif %}{% if pmt.corrects %} <span class="mute">{{ correction_words('print_payments', pmt) }}</span>{% endif %}</span>
     {% if year_closed(pmt.received[:4]) %}<details><summary>Correct</summary><form method="post" action="{{ url_for('prints_act', oid_=o.id, do='correct_payment') }}" class="row" style="gap:6px;flex-wrap:wrap;align-items:end"><input type="hidden" name="pid" value="{{ pmt.id }}">
-      <span><label class="l" for="fx{{ pmt.id }}">Should have been{{ help(pmt.received[:4] ~ " is closed, so this " ~ pmt.kind ~ " stays as it is. The difference is recorded on the day below, in an open year, saying which one it corrects and why.") }}</label><input id="fx{{ pmt.id }}" name="should_be" value="0.00" style="width:90px"></span>
+      <span><label class="l" for="fx{{ pmt.id }}">Should have been{{ help(pmt.received[:4] ~ " is closed, so this " ~ pmt.kind ~ " stays as it is. The difference is recorded on the day below, in an open year, saying which one it corrects and why.") }}</label><input id="fx{{ pmt.id }}" name="should_be" value="{{ cents(pmt.net) }}" style="width:90px"></span>
       <span><label class="l" for="fw{{ pmt.id }}">Why</label><input id="fw{{ pmt.id }}" name="why" maxlength="120" required></span>
       <span><label class="l" for="fd{{ pmt.id }}">Recorded on</label><input id="fd{{ pmt.id }}" type="date" name="day" value="{{ today }}" min="{{ books_open_from() }}"></span><button class="quiet">Record the correction</button></form></details>
     {% else %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='void_payment') }}" class="inline" data-confirm="Void this {{ pmt.kind }}?"><input type="hidden" name="pid" value="{{ pmt.id }}"><button class="ghost">Void</button></form>{% endif %}</div>{% endfor %}
@@ -1614,6 +1640,9 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
                + (f" (prints {P.dollars(data['sub'])}, shipping {P.dollars(data.get('ship_cents') or 0)}"
                   + (f", {tax_lc(data.get('tax_name') or 'Sales tax')} {P.dollars(data['tax_cents'])}" if data.get("tax_cents") else "") + ")"
                   if data.get("sub") is not None else "") + "."]
+        if f_["paid"] <= 0 and f_["credit"] > 0:
+            out.append("What you paid was refunded in full. Nothing is owed.")
+            return out
         if f_["paid"] > 0:
             out.append(f"Paid so far: {P.dollars(f_['paid'])}. Balance: {P.dollars(max(f_['balance'], 0))}.")
         if f_["balance"] > 0:
@@ -1906,7 +1935,7 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
                 x("UPDATE print_orders SET cancel_lab=? WHERE id=?", (ans or "", oid_))
                 if f.get("lab", "") == "canceled" or (st == "with_lab" and out.get("outcome") in ("canceled", "not_placed")):
                     reverse_costs(o, latest_number(o), "the lab order was canceled")
-                if o["invoice_number"] and not paid_in_full(oid_) and figures(o)["paid"] <= 0:
+                if o["invoice_number"] and figures(o)["paid"] <= 0:
                     void_invoice(o, "order canceled")
                 move(order(oid_), "canceled", ans or "")
             elif do == "hand_off":
@@ -2240,7 +2269,8 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
         if not o["invoice_html"]:
             abort(404)
         f_ = issued_figures(o)
-        since = "" if f_["paid"] <= 0 else ("This is the invoice as issued. It has since been paid in full." if f_["balance"] <= 0 else
+        since = "" if f_["paid"] <= 0 else (
+            f"This is the invoice as issued. It has since been paid, and {P.dollars(f_['credit'])} of it refunded." if f_["credit"] > 0 and f_["balance"] <= 0 else "This is the invoice as issued. It has since been paid in full." if f_["balance"] <= 0 else
                                             f"This is the invoice as issued. Payments since leave {P.dollars(f_['balance'])} to pay.")
         page = o["invoice_html"]
         if since:
