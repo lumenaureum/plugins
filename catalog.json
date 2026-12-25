@@ -2,9 +2,9 @@
  "format": "lumenaureum-catalog-source/1",
  "about": "The source of Lumen Aureum's plugin list. publish/sign_catalog.py adds the serial, the dates, each package's sha256 and size, each picture's sha256, and the signature. link_bases: where each plugin's link manifest (<name>-<version>.json) and package (<name>-<version>.zip) are published, in the order a studio tries them; {tag} is this release's tag. Pictures (icon, screenshots) are files in assets/, published beside catalog.json on both hosts under the same file names.",
  "core": {
-  "version": "1.9.0",
-  "whatsnew": "Settings now shows your version, checks for a newer one, and links to how to update. Adding a plugin can turn it on in the same restart.",
-  "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v1.9.0"
+  "version": "2.0.0",
+  "whatsnew": "More documents to sign, your client list as one sealed file, and plugins not made by Lumen Aureum stay off until you turn them on.",
+  "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.0"
  },
  "link_bases": [
   "https://github.com/lumenaureum/plugins/releases/download/{tag}/",
@@ -15,11 +15,11 @@
    "name": "prints",
    "title": "Print orders",
    "about": "Clients order prints from their download gallery; you review, invoice, and order from any lab.",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "min_app": "1.8.4",
-   "tagline": "Prints ordered from your download galleries, on your terms.",
+   "tagline": "Clients order prints from their download gallery.",
    "category": "Money",
-   "released": "2026-12-15",
+   "released": "2027-01-01",
    "license": "AGPL-3.0",
    "source": "https://github.com/lumenaureum/plugins/tree/main/plugins/prints.py",
    "adds": [
@@ -38,7 +38,7 @@
      "why": "It never contacts a lab, Lumen Aureum, or anyone else. You place lab orders yourself."
     }
    ],
-   "whatsnew": "Print orders now comes from the plugin library instead of being built in. Your print prices and past orders are kept.",
+   "whatsnew": "Print orders is now a plugin. Studios that used it in 1.9 keep their print prices and past orders.",
    "icon": "prints.png",
    "screenshots": [
     "prints-1.png",
@@ -52,7 +52,7 @@
    "about": "Your gear with serial numbers and receipts for a loss claim, and a packing list ticked off on the shoot day.",
    "version": "1.0.0",
    "min_app": "1.8.4",
-   "tagline": "Know what you own, and pack it every time.",
+   "tagline": "A list of your equipment, and a packing list for each shoot.",
    "category": "Shoot day",
    "released": "2026-12-15",
    "license": "AGPL-3.0",
@@ -69,7 +69,7 @@
      "why": "It works only with what is in your studio. It contacts no one."
     }
    ],
-   "whatsnew": "Equipment and packing lists now comes from the plugin library instead of being built in. Your equipment list and packing lists are kept.",
+   "whatsnew": "Equipment and packing lists is now a plugin. Studios that used it in 1.9 keep their equipment list and packing lists.",
    "icon": "equipment.png",
    "screenshots": [
     "equipment-1.png",
@@ -83,7 +83,7 @@
    "about": "Second shooters and assistants on a session, their call times, a call sheet to share, and their pay as an expense.",
    "version": "1.0.0",
    "min_app": "1.8.4",
-   "tagline": "Everyone on the shoot, where and when they need to be.",
+   "tagline": "Second shooters and assistants, their call times, and a call sheet.",
    "category": "Shoot day",
    "released": "2026-12-15",
    "license": "AGPL-3.0",
@@ -100,7 +100,7 @@
      "why": "It contacts no one. You share the call sheet yourself."
     }
    ],
-   "whatsnew": "Crew and call sheets now comes from the plugin library instead of being built in. Your crew list and call sheets are kept.",
+   "whatsnew": "Crew and call sheets is now a plugin. Studios that used it in 1.9 keep their crew list and call sheets.",
    "icon": "crew.png",
    "screenshots": [
     "crew-1.png",
@@ -134,7 +134,7 @@
      "why": "It never contacts Lumen Aureum or anyone else."
     }
    ],
-   "whatsnew": "Send sessions to your calendar now comes from the plugin library instead of being built in. Your calendar sign-in and the sessions already sent are kept.",
+   "whatsnew": "Send sessions to your calendar is now a plugin. Studios that used it in 1.9 keep their calendar sign-in and the sessions already sent.",
    "icon": "calendar_send.png",
    "screenshots": [
     "calendar_send-1.png"

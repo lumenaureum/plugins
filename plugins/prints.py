@@ -1449,7 +1449,7 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
   {% if o.state == 'with_lab' %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='check_lab') }}" class="inline"><button class="quiet">Check now</button></form>
     <form method="post" action="{{ url_for('prints_act', oid_=o.id, do='take_back') }}" class="inline" data-confirm="Take this order back from the lab? The lab is asked to cancel it first."><button class="quiet">Take it back</button></form>{% endif %}
   {% if o.state in ('expired',) %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='reopen') }}" class="inline" data-confirm="Reopen this order? It needs a new invoice."><button class="quiet">Reopen</button></form> <a class="go" href="{{ mail_expired }}">Tell {{ who[0] }} &rsaquo;</a>{% endif %}
-  {% if o.state == 'needs_files' %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='files_back') }}" class="inline"><button class="quiet">The files are here again</button></form>{% endif %}
+  {% if o.state == 'needs_files' %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='files_back') }}" class="inline"><button class="quiet">The files are here again</button></form> <span class="sub">Build the gallery again first, then press this.</span>{% endif %}
   </div>
   {% if o.state in ('paid', 'prepared') or (o.before_payment and o.state == 'invoiced') %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='ordered') }}" class="f2" style="margin-top:10px;max-width:760px">
     <h3 style="margin:0;grid-column:1 / -1">Ordered at the lab</h3><input type="hidden" name="once" value="{{ form_once() }}">

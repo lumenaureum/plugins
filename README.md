@@ -26,7 +26,7 @@ these when it was built into Lumen Aureum keeps everything it recorded; adding t
 - `tests/`: their tests. They run on Lumen Aureum's own test harness: `LA_PUBLIC=/path/to/lumenaureum pytest tests`
   (the harness loads these plugins through `CRM_PLUGIN_DIRS`, as a folder of your own would). The `test_core_*.py`
   files run the core's own tests that also cover one of these plugins (marked `needs_plugin` there).
-- `catalog.json`: the source of the plugin list (titles, descriptions, what the store shows, versions, and where each
+- `catalog.json` and `catalog-2.json`: the sources of the two plugin lists, for Lumen Aureum 1.9 and for 2.0 (titles, descriptions, what the store shows, versions, and where each
   plugin's files are published). The published list adds a serial number, dates, each package's SHA-256 and size,
   each picture's SHA-256, and the signature; its format is in Lumen Aureum's `plugins/README.md`.
 - `assets/`: each plugin's icon (`<name>.png`, 256 px square) and pictures of its own pages (`<name>-<n>.png`), named
