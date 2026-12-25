@@ -48,7 +48,7 @@ def test_the_prints_routes_are_the_ones_the_core_guards():
 
 MUST_NOT_MISS = [
     ("The issued invoice stays as issued", "money: the lab charged more shipping than invoiced"),
-    ("more than the balance, so the order now", "money: a credit owed back"),
+    ("more than the balance, so the order ", "money: a credit owed back"),
 ]
 
 @pytest.mark.parametrize("needle,why", MUST_NOT_MISS, ids=[m[1][:40] for m in MUST_NOT_MISS])

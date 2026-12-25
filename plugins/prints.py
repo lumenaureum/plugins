@@ -924,13 +924,21 @@ td.r,th.r{text-align:right}.mute{color:#6b6157}.tot td{font-weight:700;border-bo
     if not os.environ.get("CRM_TESTING"):
         threading.Thread(target=loop, name="prints-daily", daemon=True).start()
 
+    def moment(at):
+
+        at = str(at or "")
+        said = app.jinja_env.filters["clock"](at[11:16])
+        return ctx.nice(at[:10]) + (f" at {said}" if said else "")
+
+    app.jinja_env.filters["prints_moment"] = moment
+
     def local_time(iso):
 
         try:
             d_ = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
             if d_.tzinfo is None:
-                return str(iso)[:16].replace("T", " ")
-            return d_.astimezone().strftime("%Y-%m-%d %H:%M")
+                return moment(iso)
+            return moment(d_.astimezone().isoformat())
         except (ValueError, TypeError):
             return str(iso)[:16].replace("T", " ")
 
@@ -1357,12 +1365,12 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
 <h1>Print orders from people not on file</h1>
 <p class="mute" style="max-width:760px">Whoever orders pays. These orders came from someone whose email is not on file. The app never makes a client by itself: choose for each.</p>
 {% for o in rows %}<div class="card f" style="max-width:760px">
-  {% if o.state == 'unreadable' %}<h3 style="margin:0">Unreadable order <span class="mute" style="font-weight:400;font-size:13px">{{ o.client }}, collected {{ o.collected_at[:16].replace('T', ' ') }}</span></h3>
+  {% if o.state == 'unreadable' %}<h3 style="margin:0">Unreadable order <span class="mute" style="font-weight:400;font-size:13px">{{ o.client }}, collected {{ o.collected_at|prints_moment }}</span></h3>
   <p class="sub">It opened, but breaks the order rules ({{ o.why }}). It is never acted on. What it says:</p>
   <pre style="white-space:pre-wrap;max-height:200px;overflow:auto;font-size:12px">{{ o.raw }}</pre>
   <form method="post" action="{{ url_for('prints_act', oid_=o.id, do='discard') }}" class="inline" data-confirm="Remove this unreadable order? Its id stays known, so it is never taken in again."><button class="quiet">Remove</button></form>
   {% else %}<h3 style="margin:0">{{ o.name }} <span class="mute" style="font-weight:400;font-size:13px">{{ o.email }}</span></h3>
-  <div class="sub">From the gallery of {{ o.client }}, {{ o.n }} print{{ '' if o.n == 1 else 's' }}, {{ dollars(o.sub) }} before shipping and tax. Collected {{ o.collected_at[:16].replace('T', ' ') }}.</div>
+  <div class="sub">From the gallery of {{ o.client }}, {{ o.n }} print{{ '' if o.n == 1 else 's' }}, {{ dollars(o.sub) }} before shipping and tax. Collected {{ o.collected_at|prints_moment }}.</div>
   {% if o.other %}<div class="sub" style="margin-top:6px">This email is on file for {{ o.other.name }}, of {{ o.other.client }} (another client). Anyone with the gallery link can type any email, so check with them before billing them.</div>{% endif %}
   <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
     {% if o.other %}<form method="post" action="{{ url_for('prints_act', oid_=o.id, do='match_other') }}" class="inline" data-confirm="Bill this order to {{ o.other.name }} of {{ o.other.client }}? It was placed from the gallery of {{ o.client }}."><button class="quiet">Bill {{ o.other.name }} ({{ o.other.client }})</button></form>{% endif %}
@@ -1396,7 +1404,7 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
 <h1>Print order <span class="mute" style="font-weight:400;font-size:16px">{{ words }}{% if o.lab_name and o.state in ('ordered','shipped','delivered','remake','closed') and not (pickup and o.state in ('shipped','delivered')) %} at {{ o.lab_name }}{% endif %}{% if lab_numbers %}, no. {{ lab_numbers }}{% endif %}</span></h1>
 <div class="card f" style="max-width:980px">
   <div><b>{{ who[0] }}</b> {{ who[1] }} {% if not who[2] %}<span class="mute">(not on file)</span>{% endif %}{% if p.who and p.who.phone %} &middot; {{ p.who.phone }}{% endif %}</div>
-  <div class="sub">{% if rel %}{{ rel }} &middot; {% endif %}Collected {{ (o.collected_at or '')[:16].replace('T', ' ') }}{% if o.browser_at %} (the client's device said {{ local_time(o.browser_at) }}){% endif %} &middot; Prints made {{ lab_label }}</div>
+  <div class="sub">{% if rel %}{{ rel }} &middot; {% endif %}Collected {{ o.collected_at|prints_moment }}{% if o.browser_at %} (the client's device said {{ local_time(o.browser_at) }}){% endif %} &middot; Prints made {{ lab_label }}</div>
   <div class="sub">Ship to: {{ ship_lines|join(', ') }}{% if ship.phone %} &middot; {{ ship.phone }}{% endif %}</div>
   {% if p.note %}<div style="margin-top:6px">Note: {{ p.note }}</div>{% endif %}
   {% if o.before_payment %}<div style="color:var(--crit);margin-top:6px">Ordered before payment: you carry the risk for this order.</div>{% endif %}
@@ -1635,7 +1643,7 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
         s_ = q("SELECT h.name FROM sessions s JOIN households h ON h.id=s.household_id WHERE s.id=?", (o["session_id"],), one=True)
         data = json.loads(o["invoice_data"] or "{}")
         n_ = sum(l_["qty"] for l_ in lines)
-        out = [f"Invoice {o['invoice_number']} for {P.n_prints(n_)} from {('the gallery of ' + s_['name']) if s_ else 'your gallery'}: "
+        out = [f"Here is invoice {o['invoice_number']} for {P.n_prints(n_)} from {('the gallery of ' + s_['name']) if s_ else 'your gallery'}: "
                f"{P.dollars(f_['total'])}"
                + (f" (prints {P.dollars(data['sub'])}, shipping {P.dollars(data.get('ship_cents') or 0)}"
                   + (f", {tax_lc(data.get('tax_name') or 'Sales tax')} {P.dollars(data['tax_cents'])}" if data.get("tax_cents") else "") + ")"
@@ -1783,9 +1791,8 @@ and once paid, Prepare for the lab gives you the files and an order sheet for an
                 follow_payment(o)
                 over = -issued_figures(order(oid_))["balance"]
                 if kind == "payment" and over > 0:
-                    session["notice"] = (f"Recorded. That's {P.dollars(over)} more than the balance, so the order now "
-                                         f"shows a {P.dollars(over)} credit to give back. Once you give it back, record "
-                                         f"it as a Refund.")
+                    session["notice"] = (f"Recorded. That is {P.dollars(over)} more than the balance, so the order "
+                                         f"shows a {P.dollars(over)} credit. Once you refund it, record the refund here.")
                     session["notice_refused"] = "warn"
             elif do == "void_payment":
                 pay_ = q("SELECT * FROM print_payments WHERE id=? AND order_id=?", (int(f.get("pid") or 0), oid_), one=True)

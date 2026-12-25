@@ -99,7 +99,7 @@ def test_session_document_drafts_carry_their_key_facts_and_promise_no_attachment
     mails = _drafts(page)
     assert mails and all("attached" not in m for m in mails)
     body = mails[0]
-    assert f"Invoice {number} for Family session" in body and total in body
+    assert f"Here is invoice {number} for your family session" in body and total in body
     assert "You can pay by" in body or "Ask me how to pay." in body or "It is paid in full" in body
     for url in [f"/session/{sid}/details", f"/session/{sid}/agreement", "/fees/sheet?sid=%d" % sid] + (
             [f"/quote/{vid[0]}"] if vid else []):
@@ -110,9 +110,9 @@ def test_session_document_drafts_carry_their_key_facts_and_promise_no_attachment
         body = _drafts(c.get(f"/quote/{vid[0]}", environ_base=E).data.decode())[0]
         assert "Your quote for" in body and "$" in body and "It is good through" in body
     body = _drafts(c.get(f"/session/{sid}/details", environ_base=E).data.decode())[0]
-    assert "Your session sheet: Family session" in body
+    assert "Here is the session sheet for your family session" in body
     body = _drafts(c.get("/fees/sheet?sid=%d" % sid, environ_base=E).data.decode())[0]
-    assert "My prices" in body and "$" in body
+    assert "Here are my prices" in body and "$" in body
 
 def test_no_draft_in_the_code_says_attached():
     import re
@@ -131,7 +131,7 @@ def test_the_print_invoice_draft_gives_number_total_and_how_to_pay(e):
     o = PE.q(e, "SELECT * FROM print_orders")[0]
     total = json.loads(o["invoice_data"])["total"]
     body = _drafts(e.c.get(f"/prints/order/{oid}", environ_base=E).data.decode())[0]
-    assert f"Invoice {o['invoice_number']} for 3 prints from the gallery of The Sample Family: ${total / 100:,.2f}" in body
+    assert f"Here is invoice {o['invoice_number']} for 3 prints from the gallery of The Sample Family: ${total / 100:,.2f}" in body
     assert "shipping $8.00" in body and ("You can pay by" in body or "Ask me how to pay." in body)
     assert "attached" not in body
 

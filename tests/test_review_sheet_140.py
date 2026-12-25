@@ -59,7 +59,9 @@ def test_the_clients_device_time_is_shown_in_the_studios_time_zone(e):
     PE.collect(e)
     o = orders(e)[0]
     page = e.c.get(f"/prints/order/{o['id']}", environ_base=E).data.decode()
-    local = datetime.fromisoformat(o["browser_at"].replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    at = datetime.fromisoformat(o["browser_at"].replace("Z", "+00:00")).astimezone()
+    local = f"{e.A.nice(at.date().isoformat())} at {e.A.clock(at)}"
+    assert f"Collected {e.A.nice(o['collected_at'][:10])} at " in page
     assert f"the client&#39;s device said {local}" in page or f"the client's device said {local}" in page
 
 def test_pick_up_needs_no_shipping_typed_and_reads_as_pick_up(e):
