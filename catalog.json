@@ -19,7 +19,7 @@
    "min_app": "1.8.4",
    "tagline": "Clients order prints from their download gallery.",
    "category": "Money",
-   "released": "2026-12-25",
+   "released": "2026-12-26",
    "license": "AGPL-3.0",
    "source": "https://github.com/lumenaureum/plugins/tree/main/plugins/prints.py",
    "adds": [
