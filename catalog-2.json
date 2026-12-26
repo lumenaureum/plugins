@@ -5,7 +5,24 @@
   "version": "2.0.0",
   "whatsnew": "More documents to sign, your client list as one sealed file, and plugins not made by Lumen Aureum stay off until you turn them on.",
   "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.0",
-  "images": []
+  "images": [
+   {
+    "version": "2.0.0",
+    "index": "sha256:3f52ea4987d45b48351395fabcb0b4ed75ffe2e0e188e53ae16683a68b2d0203",
+    "platforms": {
+     "linux/amd64": "sha256:0c44db222eb6c04043829d26adc15a35745c8f2fa913369e1e7b29b7c3f8ba86",
+     "linux/arm64": "sha256:7ef2f82daa8bc0df1f9bc8568cd3c98f072ef1fef32c625f3cd35cd98f39bcf6"
+    }
+   },
+   {
+    "version": "1.9.0",
+    "index": "sha256:54d9fad440f98cfda87f66d372af6932b406b2b45f8343b8e8040cddb288cf4b",
+    "platforms": {
+     "linux/amd64": "sha256:c1dc76e47b24078643012ea7346f38ae663631a8cd88d20a77e1ab0bb8f342b4",
+     "linux/arm64": "sha256:33f6d5c4d9a168feedf83f7cd57f6b3b05a8782ed4b3e6859afe823292b0cf2f"
+    }
+   }
+  ]
  },
  "link_bases": [
   "https://github.com/lumenaureum/plugins/releases/download/{tag}/",
