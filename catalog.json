@@ -2,9 +2,9 @@
  "format": "lumenaureum-catalog-source/1",
  "about": "The source of Lumen Aureum's plugin list. publish/sign_catalog.py adds the serial, the dates, each package's sha256 and size, each picture's sha256, and the signature. link_bases: where each plugin's link manifest (<name>-<version>.json) and package (<name>-<version>.zip) are published, in the order a studio tries them; {tag} is this release's tag. Pictures (icon, screenshots) are files in assets/, published beside catalog.json on both hosts under the same file names.",
  "core": {
-  "version": "2.0.0",
-  "whatsnew": "More documents to sign, your client list as one sealed file, and plugins not made by Lumen Aureum stay off until you turn them on.",
-  "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.0"
+  "version": "2.0.1",
+  "whatsnew": "Clearer balances, reminders, and statements, and every backup is checked before it is kept.",
+  "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.1"
  },
  "link_bases": [
   "https://github.com/lumenaureum/plugins/releases/download/{tag}/",

@@ -2,9 +2,9 @@
  "format": "lumenaureum-catalog-source/1",
  "about": "The source of the plugin list Lumen Aureum 2.0 reads (catalog-2.json). catalog.json beside it is the source of the list 1.9.0 reads. publish/sign_catalog.py adds the serial, the dates, each package's sha256 and size, each picture's sha256, and the signature.",
  "core": {
-  "version": "2.0.0",
-  "whatsnew": "More documents to sign, your client list as one sealed file, and plugins not made by Lumen Aureum stay off until you turn them on.",
-  "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.0",
+  "version": "2.0.1",
+  "whatsnew": "Clearer balances, reminders, and statements, and every backup is checked before it is kept.",
+  "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.1",
   "images": [
    {
     "version": "2.0.0",
