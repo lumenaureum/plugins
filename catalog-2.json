@@ -7,6 +7,14 @@
   "notes": "https://github.com/lumenaureum/lumenaureum/releases/tag/v2.0.1",
   "images": [
    {
+    "version": "2.0.1",
+    "index": "sha256:5f46b8245fa2ed09c8b683ad91ab0c2599f2cf0e12c38771baa1243ab219eeee",
+    "platforms": {
+     "linux/amd64": "sha256:87d863c9e6c5d52d4fb9a7322c234caa6064f5af2c54eebe624bd2b94763f176",
+     "linux/arm64": "sha256:fc4f0fb5971ce328b4bab528d1a2e026977bcd58a99f440c676bdaca9398f1fb"
+    }
+   },
+   {
     "version": "2.0.0",
     "index": "sha256:3f52ea4987d45b48351395fabcb0b4ed75ffe2e0e188e53ae16683a68b2d0203",
     "platforms": {
